@@ -19,7 +19,7 @@ class PovereniciController extends Controller
         $user = $request->user();
         $q = trim($request->query('q', ''));
 
-        // okružni: vidi sebe + sve iz svog okruga
+        // okružni: vidi samo sebe + sve iz svog okruga, ali NIKAD admin
         $userOkrugId = null;
         if ($user->nivo === 'okruzni') {
             $userOkrugId = Poverenistvo::whereKey($user->poverenistvo_id)->value('okrug_id');
@@ -27,6 +27,7 @@ class PovereniciController extends Controller
 
         $list = Poverenik::query()
             ->with(['poverenistvo.okrug', 'poverenistvo.opstina'])
+            // pretraga
             ->when($q !== '', fn($qq) =>
                 $qq->where(function ($w) use ($q) {
                     $w->where('ime','like',"%$q%")
@@ -35,10 +36,14 @@ class PovereniciController extends Controller
                       ->orWhere('username','like',"%$q%");
                 })
             )
+            // ograničenje za okružnog
             ->when($user->nivo === 'okruzni' && $userOkrugId, function ($qq) use ($user, $userOkrugId) {
                 $qq->where(function ($w) use ($user, $userOkrugId) {
-                    $w->where('id', $user->id)
-                      ->orWhereHas('poverenistvo', fn($p) => $p->where('okrug_id', $userOkrugId));
+                    $w->where('id', $user->id) // uvek vidi sebe
+                      ->orWhere(function ($sub) use ($userOkrugId) {
+                          $sub->where('nivo', '!=', 'admin') // nikad admin
+                              ->whereHas('poverenistvo', fn($p) => $p->where('okrug_id', $userOkrugId));
+                      });
                 });
             })
             ->orderBy('prezime')->orderBy('ime')
@@ -158,8 +163,11 @@ class PovereniciController extends Controller
         $user = $request->user();
         $poverenik = Poverenik::with(['poverenistvo.okrug','poverenistvo.opstina'])->findOrFail($id);
 
-        // okružni: sme samo sebe ili svog okruga
+        // okružni: sme samo sebe ili svog okruga, ali NIKAD admin korisnike
         if ($user->nivo === 'okruzni') {
+            if ($poverenik->nivo === 'admin') {
+                abort(403);
+            }
             $userOkrugId = Poverenistvo::whereKey($user->poverenistvo_id)->value('okrug_id');
             $targetOkrug = optional($poverenik->poverenistvo)->okrug_id;
             abort_unless($poverenik->id === $user->id || $targetOkrug === $userOkrugId, 403);
@@ -185,6 +193,11 @@ class PovereniciController extends Controller
     {
         $user = $request->user();
         $poverenik = Poverenik::findOrFail($id);
+
+        // okružni ne sme da menja admin korisnike
+        if ($user->nivo === 'okruzni' && $poverenik->nivo === 'admin') {
+            abort(403);
+        }
 
         $allowedNivoi = $user->nivo === 'admin'
             ? ['admin','okruzni','opstinski']
@@ -235,7 +248,11 @@ class PovereniciController extends Controller
         $user = $request->user();
         $p = Poverenik::with('poverenistvo')->findOrFail($id);
 
+        // okružni ne sme da briše admina i ne sme izvan svog okruga
         if ($user->nivo === 'okruzni') {
+            if ($p->nivo === 'admin') {
+                abort(403);
+            }
             $userOkrugId = Poverenistvo::whereKey($user->poverenistvo_id)->value('okrug_id');
             $targetOkrug = optional($p->poverenistvo)->okrug_id;
             abort_unless($p->id === $user->id || $targetOkrug === $userOkrugId, 403);

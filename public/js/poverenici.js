@@ -1,6 +1,6 @@
 (() => {
   const $okrug        = $('#selOkrug');
-  const $okrugHidden  = $('#okrug_id');          // <input type="hidden" name="okrug_id" id="okrug_id">
+  const $okrugHidden  = $('#okrug_id');         
   const $pv           = $('#selPoverenistvo');
 
   // URLs iz Blade-a
@@ -26,7 +26,7 @@
 
   const loadPoverenistva = async () => {
     const okrugId   = currentOkrugId();
-    const includeId = window.POVERENICI_PAGE?.includePoverenistvoId || ''; // ← NOVO (za edit)
+    const includeId = window.POVERENICI_PAGE?.includePoverenistvoId || ''; 
 
     if (!okrugId) {
       rebuildPV({ disabled: true, title: '— izaberi okrug —' });
@@ -40,7 +40,7 @@
 
     try {
       const params = new URLSearchParams({ okrug_id: okrugId });
-      if (includeId) params.set('include_id', includeId); // ← NOVO
+      if (includeId) params.set('include_id', includeId); 
 
       const resp = await fetch(`${apiBase}?${params.toString()}`, {
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -52,7 +52,7 @@
         const opts = items.map(it => `<option value="${it.id}">${it.label}</option>`).join('');
         rebuildPV({ disabled: false, title: '— izaberi —', optionsHtml: opts });
 
-        // reselect: prvo old (posle validacije), inače trenutno dodeljeno na edit-u
+        // reselect: prvo old (posle validacije)
         const selectedId =
           window.POVERENICI_PAGE?.oldPoverenistvoId ||
           (includeId ? String(includeId) : '');
