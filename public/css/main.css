@@ -1,0 +1,116 @@
+body {
+    background-color: #f8f9fa;
+}
+
+h2, h4 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+input[type="text"], select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button, .btn {
+    margin-top: 10px;
+}
+
+#listaIzabranih li, #editListaIzabranih li {
+    background: #e9ecef;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    list-style: none;
+    border-radius: 4px;
+}
+
+#listaIzabranih li button, #editListaIzabranih li button {
+    background: #dc3545;
+    border: none;
+    color: white;
+    padding: 2px 6px;
+    margin-left: 10px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+#listaIzabranih li button:hover, #editListaIzabranih li button:hover {
+    background: #c82333;
+}
+
+.btnPotvrdi {
+    background: linear-gradient(90deg, #007bff, #0056b3);
+    border: none;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+.btnPotvrdi:hover {
+    background: linear-gradient(90deg, #0056b3, #003f7f);
+}
+
+.navbar-brand {
+    background: #fff;
+    border-radius: 30px;
+}
+
+
+.navbar-dark.bg-dark {
+    background-color: #0d6efd !important; 
+}
+
+
+.navbar-text {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+}
+
+.navbar .btn-logout {
+    padding: 4px 10px;
+    font-size: 0.875rem;
+    margin-left: 8px;
+}
+
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+nav .nav-item .nav-link, .navbar-text {
+    color: #fff;
+}
+
+.btn-logout {
+    margin-top: 6px;
+}
+
+form label {
+    font-weight: 500;
+    margin-bottom: 4px;
+    display: inline-block;
+}
+
+.container {
+    max-width: 1920px;
+}
+
+.container-admin {
+    margin-top: 15vw;
+}
+
+.bootstrap-select .dropdown-menu li.selected {
+  display: none;
+}
+
