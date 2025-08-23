@@ -97,6 +97,9 @@
 
     <form method="POST" action="{{ url('/login') }}">
         @csrf
+        <label>Test podaci</label><br>
+        <label>Username: Admin007</label><br>
+        <label>Password: sgAdm007</label>
         <input type="text" name="username" placeholder="Korisničko ime" required>
         <input type="password" name="password" placeholder="Lozinka" required>
         <button type="submit">Prijavi se</button>
